@@ -64,7 +64,7 @@ var ScpWikiCn = /** @class */ (function () {
         this.name = 'SCP基金会';
         this.icon = 'src/cn/scpwikicn/icon.png';
         this.site = 'https://scp-wiki-cn.wikidot.com';
-        this.version = '1.0.0';
+        this.version = '1.0.1';
         this.filters = {
             catalog: {
                 label: '目录',
@@ -199,7 +199,8 @@ var ScpWikiCn = /** @class */ (function () {
     };
     ScpWikiCn.prototype.parseNovel = function (novelPath) {
         return __awaiter(this, void 0, void 0, function () {
-            var body, $, title, summary, novel;
+            var body, $, title, summary, cover, fallbackCover, novel;
+            var _this = this;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0: return [4 /*yield*/, (0, fetch_1.fetchText)(this.site + novelPath, fetchOptions)];
@@ -215,9 +216,25 @@ var ScpWikiCn = /** @class */ (function () {
                             if (text.length > 20)
                                 summary = text;
                         });
+                        cover = '';
+                        fallbackCover = '';
+                        $('#page-content img').each(function (_, el) {
+                            var $img = $(el);
+                            var src = $img.attr('data-src') || $img.attr('src');
+                            if (!src || /^data:/i.test(src))
+                                return;
+                            var url = _this.absoluteUrl(src);
+                            if (!fallbackCover)
+                                fallbackCover = url;
+                            if (/local--files\//i.test(url)) {
+                                cover = url;
+                                return false;
+                            }
+                        });
                         novel = {
                             path: novelPath,
                             name: title,
+                            cover: cover || fallbackCover || undefined,
                             status: novelStatus_1.NovelStatus.Completed,
                             summary: summary,
                             chapters: [
@@ -250,10 +267,12 @@ var ScpWikiCn = /** @class */ (function () {
                             .remove();
                         content.find('img').each(function (_, el) {
                             var $img = $(el);
-                            var src = $img.attr('src');
+                            var src = $img.attr('data-src') || $img.attr('src');
                             if (!src)
                                 return;
                             $img.attr('src', _this.absoluteUrl(src));
+                            $img.removeAttr('data-src');
+                            $img.removeAttr('srcset');
                         });
                         return [2 /*return*/, content.html() || ''];
                 }
