@@ -70,6 +70,11 @@ var fetchOptions = {
 var SERIES_PAGES = 10;
 var COLLECTIONS = [
     { label: 'Experiment Logs · 实验记录', value: 'experiment-logs' },
+    { label: 'Special · Joke SCPs', value: '/joke-scps' },
+    { label: 'Special · Explained SCPs', value: '/scp-ex' },
+    { label: 'Special · Archived SCPs', value: '/archived-scps' },
+    { label: 'Special · GoI Formats', value: '/goi-formats' },
+    { label: 'Special · Logs', value: 'logs' },
     { label: 'Canon · End of Death', value: '/end-of-death-hub' },
     { label: 'Canon · Ad Astra Per Aspera', value: '/ad-astra-per-aspera-hub' },
     { label: 'Canon · Broken Masquerade', value: '/broken-masquerade-hub' },
@@ -118,6 +123,14 @@ var EXPERIMENT_LOGS = [
         path: '/experiment-log-t-98816-oc108-682',
     },
 ];
+var LOGS = [
+    { name: 'Log of Anomalous Items', path: '/log-of-anomalous-items' },
+    { name: 'Log of Extranormal Events', path: '/log-of-extranormal-events' },
+    {
+        name: 'Incident Reports, Interviews & Personal Logs',
+        path: '/incident-reports-eye-witness-interviews-and-personal-logs',
+    },
+];
 function normalizeSearch(value) {
     return value
         .toLowerCase()
@@ -132,7 +145,7 @@ var ScpWiki = /** @class */ (function () {
         this.name = 'SCP Foundation';
         this.icon = 'src/en/scpwiki/icon.png';
         this.site = 'https://scp-wiki.wikidot.com';
-        this.version = '1.0.5';
+        this.version = '1.0.6';
         this.siteCover = 'https://scp-wiki.wdfiles.com/local--files/main/logo_250.png';
         this.filters = {
             catalog: {
@@ -180,16 +193,18 @@ var ScpWiki = /** @class */ (function () {
     };
     ScpWiki.prototype.fetchCollection = function (collectionPath, pageNo) {
         return __awaiter(this, void 0, void 0, function () {
-            var items, body, $_1, seen_1, list_1, start;
+            var items_1, isGoi, items, body, $_1, seen_1, list_1, start;
             var _this = this;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
                         if (pageNo < 1)
                             return [2 /*return*/, []];
-                        if (collectionPath === 'experiment-logs') {
-                            return [2 /*return*/, EXPERIMENT_LOGS.map(function (item) { return (__assign(__assign({}, item), { cover: _this.siteCover })); })];
+                        if (collectionPath === 'experiment-logs' || collectionPath === 'logs') {
+                            items_1 = (collectionPath === 'logs' ? LOGS : EXPERIMENT_LOGS).map(function (item) { return (__assign(__assign({}, item), { cover: _this.siteCover })); });
+                            return [2 /*return*/, items_1.slice((pageNo - 1) * COLLECTION_PAGE_SIZE, pageNo * COLLECTION_PAGE_SIZE)];
                         }
+                        isGoi = /\/goi-formats$/.test(collectionPath);
                         items = this.collectionCache.get(collectionPath);
                         if (!!items) return [3 /*break*/, 2];
                         return [4 /*yield*/, (0, fetch_1.fetchText)(this.site + collectionPath, fetchOptions)];
@@ -198,12 +213,14 @@ var ScpWiki = /** @class */ (function () {
                         $_1 = (0, cheerio_1.load)(body);
                         seen_1 = new Set();
                         list_1 = [];
-                        $_1('#page-content a[href]').each(function (_, el) {
+                        $_1(isGoi ? '#page-content li a[href]' : '#page-content a[href]').each(function (_, el) {
                             var $a = $_1(el);
                             var href = ($a.attr('href') || '').trim();
                             if (href.startsWith(_this.site))
                                 href = href.slice(_this.site.length);
                             if (!/^\/[^/]+$/.test(href))
+                                return;
+                            if (isGoi && /-hub$/.test(href))
                                 return;
                             if (COLLECTION_BLOCKLIST.test(href))
                                 return;

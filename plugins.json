@@ -4,17 +4,17 @@
     "name": "SCP Foundation",
     "site": "https://scp-wiki.wikidot.com",
     "lang": "english",
-    "version": "1.0.5",
-    "url": "https://fastly.jsdelivr.net/gh/zeru-ha/scp-lnreader-plugin@71cb687/js/english/scpwiki.js",
-    "iconUrl": "https://fastly.jsdelivr.net/gh/zeru-ha/scp-lnreader-plugin@71cb687/icons/en/scpwiki.png"
+    "version": "1.0.6",
+    "url": "https://raw.githubusercontent.com/zeru-ha/scp-lnreader-plugin/main/js/english/scpwiki.js",
+    "iconUrl": "https://raw.githubusercontent.com/zeru-ha/scp-lnreader-plugin/main/icons/en/scpwiki.png"
   },
   {
     "id": "scpwikicn",
     "name": "SCP基金会",
     "site": "https://scp-wiki-cn.wikidot.com",
     "lang": "chinese",
-    "version": "1.0.5",
-    "url": "https://fastly.jsdelivr.net/gh/zeru-ha/scp-lnreader-plugin@71cb687/js/chinese/scpwikicn.js",
-    "iconUrl": "https://fastly.jsdelivr.net/gh/zeru-ha/scp-lnreader-plugin@71cb687/icons/cn/scpwikicn.png"
+    "version": "1.0.6",
+    "url": "https://raw.githubusercontent.com/zeru-ha/scp-lnreader-plugin/main/js/chinese/scpwikicn.js",
+    "iconUrl": "https://raw.githubusercontent.com/zeru-ha/scp-lnreader-plugin/main/icons/cn/scpwikicn.png"
   }
 ]
