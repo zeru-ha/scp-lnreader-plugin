@@ -1,4 +1,15 @@
 "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -59,6 +70,7 @@ var fetchOptions = {
 var SERIES_PAGES = 5;
 var TALES_PAGES = 9;
 var COLLECTIONS = [
+    { label: '实验记录 Experiment Logs', value: 'experiment-logs' },
     { label: '设定｜Nirvana', value: '/nirvana-hub' },
     { label: '设定｜丰饶公社', value: '/the-society-of-cornucopia' },
     { label: '设定｜再难遗忘', value: '/zai-nan-yi-wang' },
@@ -100,6 +112,14 @@ var COLLECTIONS = [
 ];
 var COLLECTION_BLOCKLIST = /^\/(canon-hub|canon-hub-cn|foundation-tales|foundation-tales-cn|contest-archive|contest-archive-cn|series-archive|series-archive-cn|curated-tale-series|featured-tale-archive|scp-series(?:-cn)?(?:-\d+)?|scp-series(?:-cn)?-\d+-tales-edition|joke-scps|explained-scps|about-the-scp|guide-hub|faq|contact|licensing|criticism|deletions|new-pages|random|search|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-format|groups-of-interest|scp-international|chat-guide|contribute|news|featured|qntm-s-author-page)/i;
 var COLLECTION_PAGE_SIZE = 50;
+var EXPERIMENT_LOGS = [
+    { name: '实验记录 914', path: '/experiment-log-914' },
+    { name: '实验记录 826', path: '/experiment-log-826' },
+    {
+        name: '实验记录 T-98816-OC108-682',
+        path: '/experiment-log-t-98816-oc108-682',
+    },
+];
 function normalizeSearch(value) {
     return value
         .toLowerCase()
@@ -115,7 +135,7 @@ var ScpWikiCn = /** @class */ (function () {
         this.name = 'SCP基金会';
         this.icon = 'src/cn/scpwikicn/icon.png';
         this.site = 'https://scp-wiki-cn.wikidot.com';
-        this.version = '1.0.4';
+        this.version = '1.0.5';
         this.siteCover = 'https://scp-int.wdfiles.com/local--files/main/scp-logo-zh-400.png';
         this.filters = {
             catalog: {
@@ -170,6 +190,9 @@ var ScpWikiCn = /** @class */ (function () {
                     case 0:
                         if (pageNo < 1)
                             return [2 /*return*/, []];
+                        if (collectionPath === 'experiment-logs') {
+                            return [2 /*return*/, EXPERIMENT_LOGS.map(function (item) { return (__assign(__assign({}, item), { cover: _this.siteCover })); })];
+                        }
                         items = this.collectionCache.get(collectionPath);
                         if (!!items) return [3 /*break*/, 2];
                         return [4 /*yield*/, (0, fetch_1.fetchText)(this.site + collectionPath, fetchOptions)];
@@ -384,6 +407,14 @@ var ScpWikiCn = /** @class */ (function () {
                             $img.attr('src', _this.absoluteUrl(src));
                             $img.removeAttr('data-src');
                             $img.removeAttr('srcset');
+                        });
+                        content.find('a[href]').each(function (_, el) {
+                            var $a = $(el);
+                            var href = ($a.attr('href') || '').trim();
+                            if (!href || href.startsWith('#') || /^(javascript|mailto|tel):/i.test(href)) {
+                                return;
+                            }
+                            $a.attr('href', _this.absoluteUrl(href));
                         });
                         return [2 /*return*/, content.html() || ''];
                 }
