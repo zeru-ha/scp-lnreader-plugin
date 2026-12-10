@@ -84,6 +84,7 @@ var COLLECTIONS = [
     { label: 'Tales · Cack', value: '/cack-hub' },
     { label: 'Tales · Florence Thorne', value: '/florence-thorne-hub' },
     { label: 'Tales · Undervegas', value: '/undervegas-hub' },
+    { label: 'Series · Antimemetics Division', value: '/antimemetics-division-hub' },
     { label: 'Contest · 173 Festival', value: '/173-festival' },
     { label: 'Contest · 144 Hour Jam', value: '/144-hour-jam-contest' },
     { label: 'Contest · 72 Hour Jam', value: '/72-hour-jam-contest' },
@@ -95,7 +96,7 @@ var COLLECTIONS = [
     { label: 'Contest · Doomsday', value: '/doomsday-contest' },
     { label: 'Contest · Dystopia', value: '/dystopia-contest' },
 ];
-var COLLECTION_BLOCKLIST = /^\/(canon-hub|foundation-tales|contest-archive|series-archive|curated-tale-series|scp-series(?:-\d+)?|scp-series-\d+-tales-edition|scp-ex|joke-scps|about-the-scp-foundation|guide-hub|faq|contact-staff|licensing-guide|criticism-policy|deletions-guide|new-pages-feed|random:random-page|search:site|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-formats|groups-of-interest|scp-international|chat-guide|contribute|lost-scp-series|lowest-rated-pages|top-rated-pages|news|featured)/i;
+var COLLECTION_BLOCKLIST = /^\/(canon-hub|foundation-tales|contest-archive|series-archive|curated-tale-series|scp-series(?:-\d+)?|scp-series-\d+-tales-edition|scp-ex|joke-scps|about-the-scp-foundation|guide-hub|faq|contact-staff|licensing-guide|criticism-policy|deletions-guide|new-pages-feed|random:random-page|search:site|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-formats|groups-of-interest|scp-international|chat-guide|contribute|lost-scp-series|lowest-rated-pages|top-rated-pages|news|featured|qntm-s-author-page)/i;
 var COLLECTION_PAGE_SIZE = 50;
 function normalizeSearch(value) {
     return value
@@ -111,7 +112,7 @@ var ScpWiki = /** @class */ (function () {
         this.name = 'SCP Foundation';
         this.icon = 'src/en/scpwiki/icon.png';
         this.site = 'https://scp-wiki.wikidot.com';
-        this.version = '1.0.3';
+        this.version = '1.0.4';
         this.siteCover = 'https://scp-wiki.wdfiles.com/local--files/main/logo_250.png';
         this.filters = {
             catalog: {

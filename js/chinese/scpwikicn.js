@@ -91,13 +91,14 @@ var COLLECTIONS = [
     { label: '故事｜天国降临', value: '/kindom-coming' },
     { label: '故事｜Live计划', value: '/live-project-hub' },
     { label: '故事｜镜中虚影', value: '/mirrorshade-hub' },
+    { label: '系列｜逆模因部', value: '/antimemetics-division-hub' },
     { label: '竞赛｜春节主题外围文档', value: '/chinese-new-year-contest' },
     { label: '竞赛｜2014年暑期征文', value: '/summer-contest-2014' },
     { label: '竞赛｜2015年春节征文', value: '/chinese-new-year-contest-2015' },
     { label: '竞赛｜平行世界基金会', value: '/summer-contest-2015' },
     { label: '竞赛｜住手', value: '/winter-contest-2016' },
 ];
-var COLLECTION_BLOCKLIST = /^\/(canon-hub|canon-hub-cn|foundation-tales|foundation-tales-cn|contest-archive|contest-archive-cn|series-archive|series-archive-cn|curated-tale-series|featured-tale-archive|scp-series(?:-cn)?(?:-\d+)?|scp-series(?:-cn)?-\d+-tales-edition|joke-scps|explained-scps|about-the-scp|guide-hub|faq|contact|licensing|criticism|deletions|new-pages|random|search|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-format|groups-of-interest|scp-international|chat-guide|contribute|news|featured)/i;
+var COLLECTION_BLOCKLIST = /^\/(canon-hub|canon-hub-cn|foundation-tales|foundation-tales-cn|contest-archive|contest-archive-cn|series-archive|series-archive-cn|curated-tale-series|featured-tale-archive|scp-series(?:-cn)?(?:-\d+)?|scp-series(?:-cn)?-\d+-tales-edition|joke-scps|explained-scps|about-the-scp|guide-hub|faq|contact|licensing|criticism|deletions|new-pages|random|search|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-format|groups-of-interest|scp-international|chat-guide|contribute|news|featured|qntm-s-author-page)/i;
 var COLLECTION_PAGE_SIZE = 50;
 function normalizeSearch(value) {
     return value
@@ -114,7 +115,7 @@ var ScpWikiCn = /** @class */ (function () {
         this.name = 'SCP基金会';
         this.icon = 'src/cn/scpwikicn/icon.png';
         this.site = 'https://scp-wiki-cn.wikidot.com';
-        this.version = '1.0.3';
+        this.version = '1.0.4';
         this.siteCover = 'https://scp-int.wdfiles.com/local--files/main/scp-logo-zh-400.png';
         this.filters = {
             catalog: {
