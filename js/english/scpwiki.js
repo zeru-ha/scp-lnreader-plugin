@@ -62,7 +62,8 @@ var ScpWiki = /** @class */ (function () {
         this.name = 'SCP Foundation';
         this.icon = 'src/en/scpwiki/icon.png';
         this.site = 'https://scp-wiki.wikidot.com';
-        this.version = '1.0.1';
+        this.version = '1.0.2';
+        this.siteCover = 'https://scp-wiki.wdfiles.com/local--files/main/logo_250.png';
         this.filters = {
             catalog: {
                 label: 'Catalog',
@@ -97,6 +98,7 @@ var ScpWiki = /** @class */ (function () {
     ScpWiki.prototype.fetchScpPage = function (pageNo) {
         return __awaiter(this, void 0, void 0, function () {
             var body, $, novels;
+            var _this = this;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -118,7 +120,7 @@ var ScpWiki = /** @class */ (function () {
                                 .replace(/\s+/g, ' ')
                                 .trim();
                             var name = parentText || $a.text().trim();
-                            novels.push({ name: name, path: href });
+                            novels.push({ name: name, path: href, cover: _this.siteCover });
                         });
                         return [2 /*return*/, novels];
                 }
@@ -128,6 +130,7 @@ var ScpWiki = /** @class */ (function () {
     ScpWiki.prototype.fetchTales = function (pageNo) {
         return __awaiter(this, void 0, void 0, function () {
             var body, $, novels, seen;
+            var _this = this;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -148,7 +151,7 @@ var ScpWiki = /** @class */ (function () {
                             if (seen.has(href))
                                 return;
                             seen.add(href);
-                            novels.push({ name: name, path: href });
+                            novels.push({ name: name, path: href, cover: _this.siteCover });
                         });
                         return [2 /*return*/, novels];
                 }
@@ -222,7 +225,7 @@ var ScpWiki = /** @class */ (function () {
                         novel = {
                             path: novelPath,
                             name: title,
-                            cover: cover || fallbackCover || undefined,
+                            cover: cover || fallbackCover || this.siteCover,
                             status: novelStatus_1.NovelStatus.Completed,
                             summary: summary,
                             chapters: [
