@@ -35,6 +35,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 var cheerio_1 = require("cheerio");
 var fetch_1 = require("@libs/fetch");
@@ -49,6 +58,47 @@ var fetchOptions = {
 };
 var SERIES_PAGES = 5;
 var TALES_PAGES = 9;
+var COLLECTIONS = [
+    { label: '设定｜Nirvana', value: '/nirvana-hub' },
+    { label: '设定｜丰饶公社', value: '/the-society-of-cornucopia' },
+    { label: '设定｜再难遗忘', value: '/zai-nan-yi-wang' },
+    { label: '设定｜镜面闪点', value: '/mirror-flashpoint' },
+    { label: '设定｜深渊之光', value: '/abyssal-light' },
+    { label: '设定｜基金会4K', value: '/f4k' },
+    { label: '设定｜人类，收容失效', value: '/human-containment-breach' },
+    { label: '设定｜公款旅游', value: '/travel-by-public-funds-hub' },
+    { label: '设定｜医院', value: '/hospital-hub' },
+    { label: '设定｜爱蒂塔计划', value: '/project-aidita-hub' },
+    { label: '设定｜linkAge', value: '/linkage-hub' },
+    { label: '设定｜港．城．江', value: '/k-s-g-hub' },
+    { label: '设定｜刑侦处', value: '/criminal-investigation-department-hub' },
+    { label: '设定｜边界勘定人', value: '/demarcaters-of-the-edge-center' },
+    { label: '设定｜冷启动', value: '/cold-start-hub' },
+    { label: '设定｜灰调', value: '/grey-tune-hub' },
+    { label: '设定｜祈冀', value: '/wish-for-miracle-hub' },
+    { label: '设定｜学校、孩子们和基金会', value: '/next-generation-hub' },
+    { label: '故事｜1111事件', value: '/1111event' },
+    { label: '故事｜云销雨霁', value: '/acarc-hub' },
+    { label: '故事｜终无信仰', value: '/belief' },
+    { label: '故事｜吾等即战争', value: '/bellum-sumus-hub' },
+    { label: '故事｜活人入棺', value: '/buried-hub' },
+    { label: '故事｜刺杀深红之王', value: '/cishashenhongzhiwang' },
+    { label: '故事｜海葬', value: '/deep-six-event' },
+    { label: '故事｜双车错', value: '/double-chariot-misalignment' },
+    { label: '故事｜拥有名字的妖精们', value: '/fae-with-name' },
+    { label: '故事｜UIU城市檔案：香城', value: '/hong-shing-hub' },
+    { label: '故事｜在深红之王的宫殿中', value: '/in-the-court-of-the-crimson-king' },
+    { label: '故事｜天国降临', value: '/kindom-coming' },
+    { label: '故事｜Live计划', value: '/live-project-hub' },
+    { label: '故事｜镜中虚影', value: '/mirrorshade-hub' },
+    { label: '竞赛｜春节主题外围文档', value: '/chinese-new-year-contest' },
+    { label: '竞赛｜2014年暑期征文', value: '/summer-contest-2014' },
+    { label: '竞赛｜2015年春节征文', value: '/chinese-new-year-contest-2015' },
+    { label: '竞赛｜平行世界基金会', value: '/summer-contest-2015' },
+    { label: '竞赛｜住手', value: '/winter-contest-2016' },
+];
+var COLLECTION_BLOCKLIST = /^\/(canon-hub|canon-hub-cn|foundation-tales|foundation-tales-cn|contest-archive|contest-archive-cn|series-archive|series-archive-cn|curated-tale-series|featured-tale-archive|scp-series(?:-cn)?(?:-\d+)?|scp-series(?:-cn)?-\d+-tales-edition|joke-scps|explained-scps|about-the-scp|guide-hub|faq|contact|licensing|criticism|deletions|new-pages|random|search|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-format|groups-of-interest|scp-international|chat-guide|contribute|news|featured)/i;
+var COLLECTION_PAGE_SIZE = 50;
 function normalizeSearch(value) {
     return value
         .toLowerCase()
@@ -64,7 +114,7 @@ var ScpWikiCn = /** @class */ (function () {
         this.name = 'SCP基金会';
         this.icon = 'src/cn/scpwikicn/icon.png';
         this.site = 'https://scp-wiki-cn.wikidot.com';
-        this.version = '1.0.2';
+        this.version = '1.0.3';
         this.siteCover = 'https://scp-int.wdfiles.com/local--files/main/scp-logo-zh-400.png';
         this.filters = {
             catalog: {
@@ -76,7 +126,16 @@ var ScpWikiCn = /** @class */ (function () {
                     { label: '故事 Tales', value: 'tales' },
                 ],
             },
+            collection: {
+                label: '专题系列',
+                type: filterInputs_1.FilterTypes.Picker,
+                value: '',
+                options: __spreadArray([
+                    { label: '（不使用专题）', value: '' }
+                ], COLLECTIONS, true),
+            },
         };
+        this.collectionCache = new Map();
         this.resolveUrl = function (path) { return _this.site + path; };
     }
     ScpWikiCn.prototype.seriesUrl = function (pageNo) {
@@ -86,14 +145,62 @@ var ScpWikiCn = /** @class */ (function () {
     };
     ScpWikiCn.prototype.popularNovels = function (pageNo_1, _a) {
         return __awaiter(this, arguments, void 0, function (pageNo, _b) {
-            var catalog;
+            var collection, catalog;
             var showLatestNovels = _b.showLatestNovels, filters = _b.filters;
             return __generator(this, function (_c) {
+                collection = filters.collection.value;
+                if (collection) {
+                    return [2 /*return*/, this.fetchCollection(collection, pageNo)];
+                }
                 catalog = showLatestNovels ? 'tales' : filters.catalog.value;
                 if (catalog === 'tales') {
                     return [2 /*return*/, this.fetchTales(pageNo)];
                 }
                 return [2 /*return*/, this.fetchScpPage(pageNo)];
+            });
+        });
+    };
+    ScpWikiCn.prototype.fetchCollection = function (collectionPath, pageNo) {
+        return __awaiter(this, void 0, void 0, function () {
+            var items, body, $_1, seen_1, list_1, start;
+            var _this = this;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (pageNo < 1)
+                            return [2 /*return*/, []];
+                        items = this.collectionCache.get(collectionPath);
+                        if (!!items) return [3 /*break*/, 2];
+                        return [4 /*yield*/, (0, fetch_1.fetchText)(this.site + collectionPath, fetchOptions)];
+                    case 1:
+                        body = _a.sent();
+                        $_1 = (0, cheerio_1.load)(body);
+                        seen_1 = new Set();
+                        list_1 = [];
+                        $_1('#page-content a[href]').each(function (_, el) {
+                            var $a = $_1(el);
+                            var href = ($a.attr('href') || '').trim();
+                            if (href.startsWith(_this.site))
+                                href = href.slice(_this.site.length);
+                            if (!/^\/[^/]+$/.test(href))
+                                return;
+                            if (COLLECTION_BLOCKLIST.test(href))
+                                return;
+                            if (seen_1.has(href))
+                                return;
+                            var name = $a.text().replace(/\s+/g, ' ').trim();
+                            if (!name)
+                                return;
+                            seen_1.add(href);
+                            list_1.push({ name: name, path: href, cover: _this.siteCover });
+                        });
+                        items = list_1;
+                        this.collectionCache.set(collectionPath, items);
+                        _a.label = 2;
+                    case 2:
+                        start = (pageNo - 1) * COLLECTION_PAGE_SIZE;
+                        return [2 /*return*/, items.slice(start, start + COLLECTION_PAGE_SIZE)];
+                }
             });
         });
     };

@@ -35,6 +35,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 var cheerio_1 = require("cheerio");
 var fetch_1 = require("@libs/fetch");
@@ -48,6 +57,46 @@ var fetchOptions = {
     },
 };
 var SERIES_PAGES = 10;
+var COLLECTIONS = [
+    { label: 'Canon · End of Death', value: '/end-of-death-hub' },
+    { label: 'Canon · Ad Astra Per Aspera', value: '/ad-astra-per-aspera-hub' },
+    { label: 'Canon · Broken Masquerade', value: '/broken-masquerade-hub' },
+    { label: 'Canon · Daybreak', value: '/daybreak' },
+    { label: 'Canon · ΩK', value: '/omega-k' },
+    { label: 'Canon · Bellerverse', value: '/bellerverse' },
+    { label: 'Canon · Apotheosis', value: '/apotheosis-hub' },
+    { label: 'Canon · Dread & Circuses', value: '/dread-circuses-hub' },
+    { label: 'Canon · Competitive Eschatology', value: '/competitive-eschatology-hub' },
+    { label: 'Canon · Codename: Green King', value: '/codename-green-king-hub' },
+    { label: 'Canon · From 120s Archives', value: '/from-120-s-archives-hub' },
+    { label: 'Canon · Fading Stars', value: '/fading-stars-hub' },
+    { label: 'Canon · Black Diamond Billions', value: '/black-diamond-billions-hub' },
+    { label: 'Canon · Cool War 2', value: '/cool-war-2-hub' },
+    { label: 'Canon · Doctors of the Church', value: '/doctors-of-the-church-hub' },
+    { label: 'Canon · Forgotten Memories', value: '/forgotten-memories-hub' },
+    { label: 'Canon · Et Ecce', value: '/et-ecce' },
+    { label: 'Tales · Et Decem Pedes', value: '/etdp-hub-page' },
+    { label: 'Tales · Like Clockwork', value: '/like-clockwork-hub' },
+    { label: 'Tales · What Would You Do', value: '/wwydftltimd-hub' },
+    { label: 'Tales · The Man in the White Suit', value: '/the-man-in-the-white-suit-hub' },
+    { label: 'Tales · Saffron Sands', value: '/saffronsands-hub' },
+    { label: 'Tales · Anastasis', value: '/anastasis-hub' },
+    { label: 'Tales · Cack', value: '/cack-hub' },
+    { label: 'Tales · Florence Thorne', value: '/florence-thorne-hub' },
+    { label: 'Tales · Undervegas', value: '/undervegas-hub' },
+    { label: 'Contest · 173 Festival', value: '/173-festival' },
+    { label: 'Contest · 144 Hour Jam', value: '/144-hour-jam-contest' },
+    { label: 'Contest · 72 Hour Jam', value: '/72-hour-jam-contest' },
+    { label: 'Contest · Canon Renaissance', value: '/canon-renaissance-contest' },
+    { label: 'Contest · Cliche-Con 2019', value: '/cliche-con-2019' },
+    { label: 'Contest · Coldpostcon', value: '/coldpostcon' },
+    { label: 'Contest · Collaboration', value: '/collaboration-contest' },
+    { label: 'Contest · D-Class', value: '/d-class-contest' },
+    { label: 'Contest · Doomsday', value: '/doomsday-contest' },
+    { label: 'Contest · Dystopia', value: '/dystopia-contest' },
+];
+var COLLECTION_BLOCKLIST = /^\/(canon-hub|foundation-tales|contest-archive|series-archive|curated-tale-series|scp-series(?:-\d+)?|scp-series-\d+-tales-edition|scp-ex|joke-scps|about-the-scp-foundation|guide-hub|faq|contact-staff|licensing-guide|criticism-policy|deletions-guide|new-pages-feed|random:random-page|search:site|forum|nav|component|theme|system:|artwork-hub|authors-pages|artist-directory|curated-lists|goi-formats|groups-of-interest|scp-international|chat-guide|contribute|lost-scp-series|lowest-rated-pages|top-rated-pages|news|featured)/i;
+var COLLECTION_PAGE_SIZE = 50;
 function normalizeSearch(value) {
     return value
         .toLowerCase()
@@ -62,7 +111,7 @@ var ScpWiki = /** @class */ (function () {
         this.name = 'SCP Foundation';
         this.icon = 'src/en/scpwiki/icon.png';
         this.site = 'https://scp-wiki.wikidot.com';
-        this.version = '1.0.2';
+        this.version = '1.0.3';
         this.siteCover = 'https://scp-wiki.wdfiles.com/local--files/main/logo_250.png';
         this.filters = {
             catalog: {
@@ -74,7 +123,16 @@ var ScpWiki = /** @class */ (function () {
                     { label: 'Tales', value: 'tales' },
                 ],
             },
+            collection: {
+                label: 'Series / 专题系列',
+                type: filterInputs_1.FilterTypes.Picker,
+                value: '',
+                options: __spreadArray([
+                    { label: '（不使用专题）', value: '' }
+                ], COLLECTIONS, true),
+            },
         };
+        this.collectionCache = new Map();
         this.resolveUrl = function (path) { return _this.site + path; };
     }
     ScpWiki.prototype.seriesUrl = function (pageNo) {
@@ -84,14 +142,62 @@ var ScpWiki = /** @class */ (function () {
     };
     ScpWiki.prototype.popularNovels = function (pageNo_1, _a) {
         return __awaiter(this, arguments, void 0, function (pageNo, _b) {
-            var catalog;
+            var collection, catalog;
             var showLatestNovels = _b.showLatestNovels, filters = _b.filters;
             return __generator(this, function (_c) {
+                collection = filters.collection.value;
+                if (collection) {
+                    return [2 /*return*/, this.fetchCollection(collection, pageNo)];
+                }
                 catalog = showLatestNovels ? 'tales' : filters.catalog.value;
                 if (catalog === 'tales') {
                     return [2 /*return*/, this.fetchTales(pageNo)];
                 }
                 return [2 /*return*/, this.fetchScpPage(pageNo)];
+            });
+        });
+    };
+    ScpWiki.prototype.fetchCollection = function (collectionPath, pageNo) {
+        return __awaiter(this, void 0, void 0, function () {
+            var items, body, $_1, seen_1, list_1, start;
+            var _this = this;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (pageNo < 1)
+                            return [2 /*return*/, []];
+                        items = this.collectionCache.get(collectionPath);
+                        if (!!items) return [3 /*break*/, 2];
+                        return [4 /*yield*/, (0, fetch_1.fetchText)(this.site + collectionPath, fetchOptions)];
+                    case 1:
+                        body = _a.sent();
+                        $_1 = (0, cheerio_1.load)(body);
+                        seen_1 = new Set();
+                        list_1 = [];
+                        $_1('#page-content a[href]').each(function (_, el) {
+                            var $a = $_1(el);
+                            var href = ($a.attr('href') || '').trim();
+                            if (href.startsWith(_this.site))
+                                href = href.slice(_this.site.length);
+                            if (!/^\/[^/]+$/.test(href))
+                                return;
+                            if (COLLECTION_BLOCKLIST.test(href))
+                                return;
+                            if (seen_1.has(href))
+                                return;
+                            var name = $a.text().replace(/\s+/g, ' ').trim();
+                            if (!name)
+                                return;
+                            seen_1.add(href);
+                            list_1.push({ name: name, path: href, cover: _this.siteCover });
+                        });
+                        items = list_1;
+                        this.collectionCache.set(collectionPath, items);
+                        _a.label = 2;
+                    case 2:
+                        start = (pageNo - 1) * COLLECTION_PAGE_SIZE;
+                        return [2 /*return*/, items.slice(start, start + COLLECTION_PAGE_SIZE)];
+                }
             });
         });
     };
